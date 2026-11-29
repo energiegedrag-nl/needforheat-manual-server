@@ -108,7 +108,7 @@ Manuals from `/campaigns/<campaign-name>/<manual-type>` will automatically redir
 Ready:
 * Parse markdown files to HTML manuals.
 * Serve HTML files.
-* Redirect to correct language based on Accept-Language header.
+* Redirect to correct language based on Accept-Language header; relative links between manuals keep the language of the page.
 * Redirect to generic campaign if none is specified.
 * Redirect to device firmware repository for missing manuals.
 * Manual source can be set to local directory or git repository.
