@@ -113,12 +113,9 @@ Ready:
 * Redirect to device firmware repository for missing manuals.
 * Manual source can be set to local directory or git repository.
 * Reload the manuals on request, without restarting the server (`NFH_ADMIN_ADDR`).
+* Device manuals from the firmware repositories in the deployment's brand (its `devices/template.html`).
 
-To-do:
-* Watching for file changes and update without restarting the server.
-* Get page titles from display_names.json for language automatically when generating HTML.
-* A friendly "manual not found" (404) page that can contain contact information if desired.
-* Support authentication for private git repositories.
+To-do: see [TODO.md](TODO.md).
 
 ## Status
 Project is: _in progress_
