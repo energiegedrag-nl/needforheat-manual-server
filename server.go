@@ -39,6 +39,8 @@ func NewServer(fsys fs.FS, options ServerOptions) *Server {
 		options: options,
 	}
 
+	r.Use(legacyTypeNameRedirect)
+
 	r.Handle("/campaigns/{manual_type_name}/", Handler(server.handleCampaignGenericRedirect))
 
 	r.Handle("/campaigns/{campaign_name}/{manual_type_name}/", Handler(server.handleLanguageRedirect))
@@ -184,4 +186,26 @@ func insertInSlice(s []string, i int, val string) []string {
 	newSlice = append(newSlice, s[i:]...)
 
 	return newSlice
+}
+
+// Device types were renamed twomes-… to nfh-… (4-12-2026); the manuals only have the new names. Links with an old name
+// (stored in the server's data_source_type, older apps, printed material) got a 404 deep down the redirects: the app
+// showed "Not Found" instead of the installation manual. Send them to the same path with the new name.
+const (
+	legacyTypePrefix = "twomes-"
+	typePrefix       = "nfh-"
+)
+
+func legacyTypeNameRedirect(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		const devices = "/devices/" + legacyTypePrefix
+		if strings.HasPrefix(r.URL.Path, devices) {
+			target := *r.URL
+			target.Path = "/devices/" + typePrefix + strings.TrimPrefix(r.URL.Path, devices)
+			target.RawPath = ""
+			http.Redirect(w, r, target.RequestURI(), http.StatusMovedPermanently)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }

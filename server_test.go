@@ -66,3 +66,22 @@ func TestNoManufacturerRedirectLoop(t *testing.T) {
 		t.Fatalf("manufacturer: got %d %q, want 404", rec.Code, rec.Header().Get("Location"))
 	}
 }
+
+// An old device type name (twomes-…) is sent to the new one (nfh-…), with the rest of the path and the query.
+func TestLegacyTypeNameRedirect(t *testing.T) {
+	s := testServer()
+	cases := []struct{ target, want string }{
+		{"/devices/twomes-co2-occupancy-scd41-m5coreink-firmware/installation/", "/devices/nfh-co2-occupancy-scd41-m5coreink-firmware/installation/"},
+		{"/devices/twomes-p1-reader-firmware/faq/manufacturer/nl-NL/?x=1", "/devices/nfh-p1-reader-firmware/faq/manufacturer/nl-NL/?x=1"},
+	}
+	for _, c := range cases {
+		rec := get(t, s, c.target, "", "")
+		if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != c.want {
+			t.Fatalf("%s: got %d %q, want 301 %q", c.target, rec.Code, rec.Header().Get("Location"), c.want)
+		}
+	}
+	// Other paths are left alone.
+	if rec := get(t, s, "/devices/lrm/", "", ""); rec.Code == http.StatusMovedPermanently {
+		t.Fatalf("/devices/lrm/: unexpected redirect to %q", rec.Header().Get("Location"))
+	}
+}
