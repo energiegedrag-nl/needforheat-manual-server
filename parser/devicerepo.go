@@ -11,6 +11,9 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport"
 )
 
+// manufacturerFolder holds what a firmware repository provides, next to the campaign folders of the manual source.
+const manufacturerFolder = "manufacturer"
+
 // DeviceRepoSource is a git repo that contains manuals made by developers of a device.
 type DeviceRepoSource struct {
 	fs.FS
@@ -60,6 +63,11 @@ func (repo DeviceRepoSource) GetDestinationFilePath(filePath string) string {
 	// Replace docs/manuals with devices/{deviceName}.
 	splitDirPath[0] = "devices"
 	splitDirPath[1] = repo.deviceName
+
+	// A file in docs/manuals itself (charts.json) belongs to the device type: devices/{deviceName}/manufacturer/.
+	if len(splitDirPath) == 2 {
+		return path.Join("devices", repo.deviceName, manufacturerFolder, file)
+	}
 
 	// Add "manuafacturer" to the dir path as 'campaign', just before the last element.
 	subDir := splitDirPath[len(splitDirPath)-1]

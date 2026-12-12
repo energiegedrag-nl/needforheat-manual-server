@@ -11,3 +11,13 @@ func TestDeviceRepoDestinationUsesDeviceName(t *testing.T) {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
+
+// charts.json in docs/manuals goes to the manufacturer folder of the device type.
+func TestDeviceRepoChartsDestination(t *testing.T) {
+	repo := DeviceRepoSource{deviceName: "nfh-p1-reader-firmware"}
+	got := repo.GetDestinationFilePath("docs/manuals/charts.json")
+	want := "devices/nfh-p1-reader-firmware/manufacturer/charts.json"
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
