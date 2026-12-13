@@ -9,6 +9,7 @@ import (
 )
 
 // CleanPathRedirect cleans the path and redirects if it changed, except for /assets/.
+// A path to charts.json is cleaned but gets no trailing slash: it is a file, not a manual page.
 // NOTE THIS CAN GET CACHED! Clear your browser cache to see changes
 func CleanPathRedirect(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -26,7 +27,9 @@ func CleanPathRedirect(next http.Handler) http.Handler {
 		//Do not redirect assets folder
 		if !strings.Contains(routePath, "/assets/") {
 			cleanPath := path.Clean(routePath)
-			cleanPath += "/"
+			if path.Base(cleanPath) != "charts.json" {
+				cleanPath += "/"
+			}
 
 			rctx.RoutePath = cleanPath
 			r.URL.Path = cleanPath

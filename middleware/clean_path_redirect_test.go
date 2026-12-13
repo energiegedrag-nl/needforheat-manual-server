@@ -22,6 +22,7 @@ func TestCleanPathRedirect(t *testing.T) {
 	r.Get("/test", returnRequestPath)
 	r.Get("/test/", returnRequestPath)
 	r.Get("/test/multiple/", returnRequestPath)
+	r.Get("/devices/lrm/charts.json", returnRequestPath)
 
 	ts := httptest.NewServer(r)
 	defer ts.Close()
@@ -32,6 +33,8 @@ func TestCleanPathRedirect(t *testing.T) {
 	testRequest(t, ts, "GET", "/test/multiple/", http.StatusOK, "/test/multiple/")
 	testRequest(t, ts, "GET", "/test//multiple/", http.StatusOK, "/test/multiple/")
 	testRequest(t, ts, "GET", "/test//multiple//", http.StatusOK, "/test/multiple/")
+	testRequest(t, ts, "GET", "/devices/lrm/charts.json", http.StatusOK, "/devices/lrm/charts.json")
+	testRequest(t, ts, "GET", "/devices//lrm/charts.json/", http.StatusOK, "/devices/lrm/charts.json")
 }
 
 func testRequest(t *testing.T, ts *httptest.Server, method string, path string, expectedStatusCode int, expectedBody string) {
