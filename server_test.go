@@ -17,6 +17,9 @@ func testServer() *Server {
 		"campaigns/generic/privacy-full/nl-NL/index.html": page,
 		"campaigns/generic/privacy-full/en-US/index.html": page,
 		"devices/lrm/display_names.json":                  {Data: []byte(`{}`)},
+		"devices/lrm/manufacturer/charts.json":            {Data: []byte(`{"from":"firmware"}`)},
+		"devices/p1/charts.json":                          {Data: []byte(`{"from":"campaign"}`)},
+		"devices/p1/manufacturer/charts.json":             {Data: []byte(`{"from":"firmware"}`)},
 	}
 	return NewServer(fsys, ServerOptions{FallbackLanguage: language.MustParse("nl-NL")})
 }
@@ -83,5 +86,24 @@ func TestLegacyTypeNameRedirect(t *testing.T) {
 	// Other paths are left alone.
 	if rec := get(t, s, "/devices/lrm/", "", ""); rec.Code == http.StatusMovedPermanently {
 		t.Fatalf("/devices/lrm/: unexpected redirect to %q", rec.Header().Get("Location"))
+	}
+}
+
+// charts.json: the manual source's own file wins over the firmware repository's; none gives 404.
+func TestCharts(t *testing.T) {
+	s := testServer()
+	cases := map[string]struct {
+		code int
+		body string
+	}{
+		"/devices/lrm/charts.json":   {http.StatusOK, `{"from":"firmware"}`},
+		"/devices/p1/charts.json":    {http.StatusOK, `{"from":"campaign"}`},
+		"/devices/other/charts.json": {http.StatusNotFound, ""},
+	}
+	for target, want := range cases {
+		rec := get(t, s, target, "", "")
+		if rec.Code != want.code || (want.body != "" && rec.Body.String() != want.body) {
+			t.Errorf("%s: got %d %q, want %d %q", target, rec.Code, rec.Body.String(), want.code, want.body)
+		}
 	}
 }

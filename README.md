@@ -114,6 +114,7 @@ Ready:
 * Manual source can be set to local directory or git repository.
 * Reload the manuals on request, without restarting the server (`NFH_ADMIN_ADDR`).
 * Device manuals from the firmware repositories in the deployment's brand (its `devices/template.html`).
+* Chart descriptions per device type for the app (`/devices/<type>/charts.json`: main and diagnostic measurements, names), from the firmware repository or the manual source; see [docs/device-repo-manuals.md](docs/device-repo-manuals.md#charts-docsmanualschartsjson).
 
 To-do: see [TODO.md](TODO.md).
 

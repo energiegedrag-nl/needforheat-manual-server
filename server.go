@@ -49,6 +49,8 @@ func NewServer(fsys fs.FS, options ServerOptions) *Server {
 
 	r.Handle("/devices/{device_type_name}/", Handler(server.handleDisplayName))
 
+	r.Handle("/devices/{device_type_name}/charts.json", Handler(server.handleCharts))
+
 	r.Handle("/devices/{device_type_name}/{manual_type_name}/", Handler(server.handleDeviceGenericRedirect))
 
 	languageRedirectWithManufacturerFallback := manufacturerFallbackMiddleware(server.handleLanguageRedirect)
@@ -106,6 +108,24 @@ func (s *Server) handleDisplayName(w http.ResponseWriter, r *http.Request) error
 
 	w.Write(file)
 	return nil
+}
+
+// Handle serving charts.json for a device type: the one in the manual source (devices/<type>/charts.json, set by
+// the researchers) when there is one, else the one from the firmware repository (devices/<type>/manufacturer/).
+func (s *Server) handleCharts(w http.ResponseWriter, r *http.Request) error {
+	deviceType := chi.URLParam(r, "device_type_name")
+	for _, p := range []string{
+		path.Join("devices", deviceType, "charts.json"),
+		path.Join("devices", deviceType, "manufacturer", "charts.json"),
+	} {
+		file, err := fs.ReadFile(s.fsys, p)
+		if err == nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.Write(file)
+			return nil
+		}
+	}
+	return NewHandlerError(nil, http.StatusNotFound)
 }
 
 func (s *Server) handleDeviceGenericRedirect(w http.ResponseWriter, r *http.Request) error {

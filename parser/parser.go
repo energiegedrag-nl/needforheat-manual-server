@@ -135,6 +135,21 @@ func (p *Parser) parseRecursive(sourceFS fs.FS, pathName string) error {
 			if err != nil {
 				return err
 			}
+		} else if isChartsFile(entry) {
+			// Which measurements of a device type are main and which diagnostic, for the app's charts. A file
+			// that is not valid JSON is left out, so a typo in a firmware repository does not stop the server.
+			data, err := fs.ReadFile(sourceFS, fullPath)
+			if err != nil {
+				return err
+			}
+			if !json.Valid(data) {
+				log.Println("skipping charts.json that is not valid JSON:", fullPath)
+				continue
+			}
+			err = p.copyFileToDest(sourceFS, fullPath)
+			if err != nil {
+				return err
+			}
 		} else if isAssetFolder(entry) {
 			err = p.copyDirToDest(sourceFS, fullPath)
 			if err != nil {
@@ -428,6 +443,12 @@ func isMarkdownFile(d fs.DirEntry) bool {
 
 func isDisplayNamesFile(d fs.DirEntry) bool {
 	return !d.IsDir() && d.Name() == "display_names.json"
+}
+
+// Returns if d is the charts description of a device type (docs/manuals/charts.json in a firmware repository,
+// devices/<device type>/charts.json in the manual source).
+func isChartsFile(d fs.DirEntry) bool {
+	return !d.IsDir() && d.Name() == "charts.json"
 }
 
 func isDetailsFile(d fs.DirEntry) bool {
