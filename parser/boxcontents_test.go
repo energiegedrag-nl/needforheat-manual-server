@@ -12,14 +12,15 @@ import (
 // The marker in a device manual becomes the list of the device type; the main source's list wins, and a list that is
 // not valid or not in the language of the manual leaves the manual without one.
 func TestBoxContentsInManual(t *testing.T) {
-	const firmware = `{"nl-NL": ["module", "sensor"]}`
+	const firmware = `{"nl-NL": ["module", "sensor"], "options": [{"id": "x", "nl-NL": "lader"}]}`
 	for name, tc := range map[string]struct {
 		main, repo string
 		want, not  string
 	}{
 		"firmware repository":  {"", firmware, "<li>sensor</li>", "<!--"},
+		"options":              {"", `{"nl-NL": ["module"], "options": [{"id": "usb", "nl-NL": "adapter"}]}`, "<li>adapter</li>", "<!--"},
 		"main source wins":     {`{"nl-NL": ["kabel"]}`, firmware, "<li>kabel</li>", "sensor"},
-		"not valid":            {"", `{"nl-NL": "module"}`, "Einde", "<li>"},
+		"not valid":            {"", `{"nl-NL": "module", "options": []}`, "Einde", "<li>"},
 		"not in this language": {"", `{"en-US": ["module"]}`, "Einde", "<li>"},
 		"no list at all":       {"", "", "Einde", "<li>"},
 	} {
@@ -39,7 +40,7 @@ func TestBoxContentsInManual(t *testing.T) {
 			if tc.main != "" {
 				write(mainDir, "devices/lrm/box_contents.json", tc.main)
 			}
-			write(repoDir, "docs/manuals/installation/languages/nl-NL.md", "# Module\n\nIn de doos:\n\n<!-- box_contents -->\n\nEinde")
+			write(repoDir, "docs/manuals/installation/languages/nl-NL.md", "# Module\n\nIn de doos:\n\n<!-- box_contents -->\n\nSoms ook:\n\n<!-- box_options -->\n\nEinde")
 			if tc.repo != "" {
 				write(repoDir, "docs/manuals/box_contents.json", tc.repo)
 			}
