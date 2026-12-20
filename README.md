@@ -115,6 +115,7 @@ Ready:
 * Reload the manuals on request, without restarting the server (`NFH_ADMIN_ADDR`).
 * Device manuals from the firmware repositories in the deployment's brand (its `devices/template.html`).
 * Chart descriptions per device type for the app (`/devices/<type>/charts.json`: main and diagnostic measurements, names), from the firmware repository or the manual source; see [docs/device-repo-manuals.md](docs/device-repo-manuals.md#charts-docsmanualschartsjson).
+* What is in the box per device type (`/devices/<type>/box_contents.json`), also shown in the device manual; see [docs/device-repo-manuals.md](docs/device-repo-manuals.md#whats-in-the-box-docsmanualsbox_contentsjson).
 
 To-do: see [TODO.md](TODO.md).
 
