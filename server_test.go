@@ -18,6 +18,7 @@ func testServer() *Server {
 		"campaigns/generic/privacy-full/en-US/index.html": page,
 		"devices/lrm/display_names.json":                  {Data: []byte(`{}`)},
 		"devices/lrm/manufacturer/charts.json":            {Data: []byte(`{"from":"firmware"}`)},
+		"devices/lrm/manufacturer/box_contents.json":      {Data: []byte(`{"nl-NL":["module"]}`)},
 		"devices/p1/charts.json":                          {Data: []byte(`{"from":"campaign"}`)},
 		"devices/p1/manufacturer/charts.json":             {Data: []byte(`{"from":"firmware"}`)},
 	}
@@ -89,7 +90,7 @@ func TestLegacyTypeNameRedirect(t *testing.T) {
 	}
 }
 
-// charts.json: the manual source's own file wins over the firmware repository's; none gives 404.
+// The files of a device type: the manual source's own file wins over the firmware repository's; none gives 404.
 func TestCharts(t *testing.T) {
 	s := testServer()
 	cases := map[string]struct {
@@ -99,6 +100,9 @@ func TestCharts(t *testing.T) {
 		"/devices/lrm/charts.json":   {http.StatusOK, `{"from":"firmware"}`},
 		"/devices/p1/charts.json":    {http.StatusOK, `{"from":"campaign"}`},
 		"/devices/other/charts.json": {http.StatusNotFound, ""},
+
+		"/devices/lrm/box_contents.json":   {http.StatusOK, `{"nl-NL":["module"]}`},
+		"/devices/other/box_contents.json": {http.StatusNotFound, ""},
 	}
 	for target, want := range cases {
 		rec := get(t, s, target, "", "")

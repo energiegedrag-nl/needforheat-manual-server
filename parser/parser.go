@@ -150,6 +150,16 @@ func (p *Parser) parseRecursive(sourceFS fs.FS, pathName string) error {
 			if err != nil {
 				return err
 			}
+		} else if isBoxContentsFile(entry) {
+			// What is in the box with a device of this type; see insertBoxContents. Also left out when not valid.
+			if _, err := readBoxContents(sourceFS, fullPath); err != nil {
+				log.Println("skipping box_contents.json:", fullPath, err)
+				continue
+			}
+			err = p.copyFileToDest(sourceFS, fullPath)
+			if err != nil {
+				return err
+			}
 		} else if isAssetFolder(entry) {
 			err = p.copyDirToDest(sourceFS, fullPath)
 			if err != nil {
@@ -178,6 +188,8 @@ func (p *Parser) parseMdToHTML(sourceFS fs.FS, filePath string) error {
 	}
 
 	p.currentFile = filePath
+
+	md = p.insertBoxContents(sourceFS, filePath, md)
 
 	mdParser := parser.NewWithExtensions(parser.CommonExtensions)
 	doc := mdParser.Parse(md)
@@ -449,6 +461,11 @@ func isDisplayNamesFile(d fs.DirEntry) bool {
 // devices/<device type>/charts.json in the manual source).
 func isChartsFile(d fs.DirEntry) bool {
 	return !d.IsDir() && d.Name() == "charts.json"
+}
+
+// Returns if d is the list of what is in the box with a device type (same places as charts.json).
+func isBoxContentsFile(d fs.DirEntry) bool {
+	return !d.IsDir() && d.Name() == boxContentsFileName
 }
 
 func isDetailsFile(d fs.DirEntry) bool {

@@ -64,3 +64,22 @@ Next to the manuals, a firmware repository can say which of its measurements a p
 | `names` | Name of the property per language (without the unit: the app adds it). A campaign can still override names on the server (`property_labels`). |
 
 The manual source can override the whole file for a device type with `devices/<device type>/charts.json`. A file that is not valid JSON is skipped (see the server log).
+
+## What's in the box: `docs/manuals/box_contents.json`
+
+What a participant receives with one device of this type: per language, one line per item. The server serves it at `/devices/<device type>/box_contents.json`; the [Energiegedrag Cockpit](https://github.com/energiegedrag-nl/energiegedrag-cockpit) prints it on the sheet in the box, for all device types of the campaign.
+
+```json
+{
+  "nl-NL": ["module met scherm", "korte kabel"],
+  "en-US": ["module with screen", "short cable"]
+}
+```
+
+To show the same list in a manual, put this line where the list has to come, with an empty line before and after it:
+
+```markdown
+<!-- box_contents -->
+```
+
+As with the charts, the manual source can override the whole file with `devices/<device type>/box_contents.json`, for a campaign organiser that ships other parts; it then also applies to the manuals of the firmware repository. A file that does not have this form is skipped (see the server log).
