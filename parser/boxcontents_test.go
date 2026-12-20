@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"testing/fstest"
 
 	"github.com/energiegedrag-nl/needforheat-manual-server/wfs/dirfs"
 )
@@ -25,22 +24,35 @@ func TestBoxContentsInManual(t *testing.T) {
 		"no list at all":       {"", "", "Einde", "<li>"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			main := fstest.MapFS{"devices/template.html": {Data: []byte("{{.Body}}")}}
-			if tc.main != "" {
-				main["devices/lrm/box_contents.json"] = &fstest.MapFile{Data: []byte(tc.main)}
-			}
-			files := fstest.MapFS{
-				"docs/manuals/installation/languages/nl-NL.md": {Data: []byte("# Module\n\nIn de doos:\n\n<!-- box_contents -->\n\nEinde")},
-			}
-			if tc.repo != "" {
-				files["docs/manuals/box_contents.json"] = &fstest.MapFile{Data: []byte(tc.repo)}
-			}
-			dest := t.TempDir()
-			p := New(dirfs.New(dest))
-			for _, source := range []error{p.Parse(main), p.Parse(DeviceRepoSource{FS: files, deviceName: "lrm"})} {
-				if source != nil {
-					t.Fatal(source)
+			mainDir, repoDir, dest := t.TempDir(), t.TempDir(), t.TempDir()
+			write := func(dir, name, content string) {
+				t.Helper()
+				p := filepath.Join(dir, filepath.FromSlash(name))
+				if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+					t.Fatal(err)
 				}
+				if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			write(mainDir, "devices/template.html", "{{.Body}}")
+			if tc.main != "" {
+				write(mainDir, "devices/lrm/box_contents.json", tc.main)
+			}
+			write(repoDir, "docs/manuals/installation/languages/nl-NL.md", "# Module\n\nIn de doos:\n\n<!-- box_contents -->\n\nEinde")
+			if tc.repo != "" {
+				write(repoDir, "docs/manuals/box_contents.json", tc.repo)
+			}
+			main, err := NewLabDirSource(mainDir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := New(dirfs.New(dest))
+			if err := p.Parse(main); err != nil {
+				t.Fatal(err)
+			}
+			if err := p.Parse(DeviceRepoSource{FS: os.DirFS(repoDir), deviceName: "lrm"}); err != nil {
+				t.Fatal(err)
 			}
 			page, err := os.ReadFile(filepath.Join(dest, "devices", "lrm", "installation", "manufacturer", "nl-NL", "index.html"))
 			if err != nil {
